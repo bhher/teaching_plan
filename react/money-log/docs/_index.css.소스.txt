@@ -1,0 +1,61 @@
+/* ========== 전역 리셋 & CSS 변수 ========== */
+:root {
+  /* 배경·텍스트 */
+  --bg-page: #f0f3f8;
+  --bg-card: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+
+  /* 수입·지출·잔액 색 */
+  --income: #0d9488;
+  --income-bg: #ccfbf1;
+  --expense: #e11d48;
+  --expense-bg: #ffe4e6;
+  --balance: #2563eb;
+  --balance-bg: #dbeafe;
+  --count: #7c3aed;
+  --count-bg: #ede9fe;
+
+  /* 공통 */
+  --radius: 14px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.04);
+  --header-h: 64px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', 'Noto Sans KR', system-ui, sans-serif;
+  background: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+}
+
+p {
+  margin: 0;
+}

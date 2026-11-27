@@ -1,0 +1,998 @@
+/* ============================================================
+   SMART SOLUTION 전체 스타일
+   - 격자(row/col), 버튼, 폼 등 기본 모양은 Bootstrap 이 담당합니다.
+   - 여기서는 "네이비 + 블루" 색상, 카드/섹션 모양, 반응형만 꾸밉니다.
+   ============================================================ */
+
+/* ----- 색상 변수: 한 곳에 모아 두면 디자인을 바꿀 때 여기만 고치면 됨 ----- */
+:root {
+  --navy: #0a1f44;
+  --navy-light: #12306b;
+  --blue: #2563eb;
+  --blue-dark: #1d4ed8;
+  --sky: #38bdf8;
+  --soft: #f4f7fc;        /* 연한 배경 */
+  --line: #e5eaf2;
+  --text: #1e293b;
+  --text-sub: #64748b;
+  --radius: 16px;
+  --shadow: 0 6px 24px rgba(10, 31, 68, 0.08);
+  --shadow-hover: 0 14px 34px rgba(37, 99, 235, 0.18);
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--text);
+  font-family: 'Noto Sans KR', system-ui, sans-serif;
+  line-height: 1.7;
+  word-break: keep-all; /* 한글을 단어 단위로 줄바꿈 */
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+a {
+  color: var(--blue);
+}
+
+.text-brand { color: var(--blue); }
+.bg-soft { background: var(--soft); }
+
+/* ----- 버튼 ----- */
+.btn-brand {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  font-weight: 600;
+}
+.btn-brand:hover,
+.btn-brand:focus {
+  background: var(--blue-dark);
+  border-color: var(--blue-dark);
+  color: #fff;
+}
+
+.btn-outline-brand {
+  border-color: var(--blue);
+  color: var(--blue);
+  font-weight: 600;
+  background: #fff;
+}
+.btn-outline-brand:hover {
+  background: var(--blue);
+  color: #fff;
+}
+
+/* ============================================================
+   헤더
+   ============================================================ */
+.site-header {
+  position: sticky;           /* 스크롤해도 화면 위에 고정 */
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  transition: box-shadow 0.2s;
+}
+.site-header.scrolled {
+  box-shadow: 0 4px 20px rgba(10, 31, 68, 0.1);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--navy), var(--blue));
+  color: #fff;
+  font-size: 1.3rem;
+}
+.logo-name {
+  display: block;
+  color: var(--navy);
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+.logo-sub {
+  display: block;
+  color: var(--text-sub);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.nav-list {
+  display: flex;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav-item-link {
+  display: block;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+.nav-item-link:hover {
+  background: #eef3ff;
+  color: var(--blue);
+}
+.nav-item-link.active {          /* 현재 선택된 메뉴 */
+  background: var(--blue);
+  color: #fff;
+}
+
+.hamburger {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--navy);
+}
+
+/* 모바일/태블릿 (992px 미만): 메뉴를 햄버거로 접음 */
+@media (max-width: 991.98px) {
+  .main-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 1rem 1.25rem 1.25rem;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 12px 24px rgba(10, 31, 68, 0.1);
+  }
+  .main-nav.open {
+    display: block;
+  }
+  .nav-list {
+    flex-direction: column;
+  }
+  .nav-item-link {
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+  }
+}
+
+/* ============================================================
+   메인 Hero
+   ============================================================ */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 7rem 0 8rem;
+  color: #fff;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.35), transparent 40%),
+    radial-gradient(circle at 10% 90%, rgba(37, 99, 235, 0.45), transparent 45%),
+    linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+}
+/* IT 느낌의 격자 무늬 */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+}
+
+.hero-badge {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.9rem;
+}
+.hero-title {
+  font-size: clamp(2.3rem, 5vw, 3.8rem);
+  font-weight: 900;
+  margin-bottom: 1.5rem;
+}
+.hero-title span {
+  background: linear-gradient(90deg, #7dd3fc, #60a5fa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-desc {
+  max-width: 560px;
+  margin-bottom: 2.2rem;
+  font-size: 1.15rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* 오른쪽 장식 카드 */
+.hero-visual {
+  position: relative;
+  height: 380px;
+}
+.glass-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.1rem 1.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+  animation: float 6s ease-in-out infinite;
+}
+.glass-card i {
+  font-size: 2rem;
+  color: #7dd3fc;
+}
+.glass-card strong {
+  display: block;
+  font-size: 1.15rem;
+}
+.glass-card small {
+  color: rgba(255, 255, 255, 0.75);
+}
+.glass-card.g1 { top: 10px; left: 30px; }
+.glass-card.g2 { top: 140px; right: 0; animation-delay: -2s; }
+.glass-card.g3 { bottom: 10px; left: 70px; animation-delay: -4s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+/* ============================================================
+   공통 섹션
+   ============================================================ */
+.section {
+  padding: 5.5rem 0;
+}
+
+.section-head {
+  margin-bottom: 3rem;
+}
+.section-label {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  color: var(--blue);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+.section-title {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  color: var(--navy);
+}
+.section-desc {
+  margin: 0.8rem auto 0;
+  max-width: 560px;
+  color: var(--text-sub);
+}
+
+/* 아이콘 상자 */
+.icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: #eaf1ff;
+  color: var(--blue);
+  font-size: 1.6rem;
+}
+.icon-box.lg {
+  width: 68px;
+  height: 68px;
+  font-size: 1.9rem;
+  flex-shrink: 0;
+}
+
+/* ----- 핵심 정보 카드 (Hero 위로 살짝 겹치게) ----- */
+.core-section {
+  margin-top: -4rem;
+  position: relative;
+  z-index: 2;
+}
+.core-card {
+  padding: 2rem 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.core-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-hover);
+}
+.core-card h5 {
+  margin: 1.1rem 0 0.5rem;
+  font-size: 1.15rem;
+  color: var(--navy);
+}
+.core-card p {
+  margin: 0;
+  color: var(--text-sub);
+  font-size: 0.95rem;
+}
+
+/* ----- 실적 ----- */
+.stats-band {
+  padding: 4.5rem 0;
+  color: #fff;
+  background: linear-gradient(135deg, var(--navy), var(--blue-dark));
+}
+.stat-icon {
+  font-size: 1.8rem;
+  color: #7dd3fc;
+}
+.stat-number {
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-weight: 900;
+  line-height: 1.2;
+}
+.stat-label {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ============================================================
+   이미지 (그라데이션 + 아이콘)
+   ============================================================ */
+.cover-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.cover-img.big {
+  aspect-ratio: 4 / 3;
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+.cover-art {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+/* 배경 장식 원 */
+.cover-art::before,
+.cover-art::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+.cover-art::before { width: 70%; aspect-ratio: 1; top: -35%; right: -15%; }
+.cover-art::after { width: 50%; aspect-ratio: 1; bottom: -30%; left: -10%; }
+.cover-art i {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(3.5rem, 7vw, 5.5rem);
+  text-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.tone-0 { background: linear-gradient(135deg, #1e3a8a, #3b82f6); }
+.tone-1 { background: linear-gradient(135deg, #0f766e, #2dd4bf); }
+.tone-2 { background: linear-gradient(135deg, #1e40af, #38bdf8); }
+.tone-3 { background: linear-gradient(135deg, #4338ca, #818cf8); }
+.tone-4 { background: linear-gradient(135deg, #0369a1, #22d3ee); }
+.tone-5 { background: linear-gradient(135deg, #0a1f44, #2563eb); }
+
+/* ----- 사업 분야 / 서비스 카드 ----- */
+.card-link {
+  display: block;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+.biz-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.biz-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-hover);
+}
+.biz-card h5 {
+  margin-bottom: 0.6rem;
+  font-size: 1.15rem;
+  color: var(--navy);
+}
+.biz-card p {
+  color: var(--text-sub);
+  font-size: 0.95rem;
+}
+.more-link {
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* ----- 메인의 서비스 목록 ----- */
+.service-row {
+  display: flex;
+  gap: 1.3rem;
+  padding: 1.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.service-row:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+.service-row h5 {
+  color: var(--navy);
+  font-size: 1.15rem;
+}
+.service-row p {
+  color: var(--text-sub);
+  font-size: 0.95rem;
+}
+
+/* ----- 소식 목록 ----- */
+.news-list {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--navy);
+}
+.news-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.news-item:hover {
+  background: var(--soft);
+}
+.news-tag {
+  flex-shrink: 0;
+  min-width: 52px;
+  font-weight: 600;
+}
+.tag-공지 { background: #e0e7ff; color: #3730a3; }
+.tag-뉴스 { background: #dbeafe; color: #1d4ed8; }
+.tag-수상 { background: #fef3c7; color: #92400e; }
+.news-title {
+  flex: 1;
+  font-weight: 500;
+}
+.news-date {
+  flex-shrink: 0;
+  color: var(--text-sub);
+  font-size: 0.9rem;
+}
+@media (max-width: 576px) {
+  .news-item {
+    flex-wrap: wrap;
+    gap: 0.3rem 0.8rem;
+  }
+  .news-title {
+    flex-basis: 100%;
+    order: 3;
+  }
+}
+
+/* ----- 하단 문의 영역 ----- */
+.cta-band {
+  padding: 5rem 0;
+  color: #fff;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.35), transparent 40%),
+    linear-gradient(135deg, var(--navy), var(--blue-dark));
+}
+.cta-band h2 {
+  font-weight: 800;
+}
+.cta-band p {
+  margin: 1rem 0 2rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ============================================================
+   하위 페이지 제목 배너
+   ============================================================ */
+.page-hero {
+  padding: 4.5rem 0 4rem;
+  color: #fff;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(56, 189, 248, 0.3), transparent 45%),
+    linear-gradient(135deg, var(--navy), var(--navy-light));
+}
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+.crumb a {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+}
+.crumb a:hover { text-decoration: underline; }
+.page-hero-title {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 900;
+  margin-bottom: 0.6rem;
+}
+.page-hero-sub {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1.1rem;
+}
+
+/* ============================================================
+   회사소개
+   ============================================================ */
+.company-facts dt {
+  color: var(--text-sub);
+  font-weight: 500;
+}
+.company-facts dd {
+  font-weight: 500;
+}
+
+.vision-card {
+  padding: 2.5rem 2rem;
+  border-radius: var(--radius);
+  color: #fff;
+  background: linear-gradient(135deg, var(--navy), var(--blue-dark));
+  box-shadow: var(--shadow);
+}
+.vision-card.mission {
+  color: var(--navy);
+  background: #fff;
+  border: 2px solid var(--blue);
+}
+.vision-card i {
+  font-size: 2.2rem;
+  color: #7dd3fc;
+}
+.vision-card.mission i { color: var(--blue); }
+.vision-card h5 {
+  margin: 0.8rem 0;
+  letter-spacing: 0.15em;
+  font-size: 1rem;
+  opacity: 0.85;
+}
+.vision-card p { margin: 0; }
+
+.value-card {
+  padding: 2.2rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.value-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-hover);
+}
+.value-card h5 {
+  margin: 1.1rem 0 0.2rem;
+  color: var(--navy);
+}
+.value-ko {
+  margin-bottom: 0.8rem;
+  color: var(--blue);
+  font-weight: 600;
+}
+.value-card p {
+  margin: 0;
+  color: var(--text-sub);
+  font-size: 0.95rem;
+}
+
+/* ----- 연혁 타임라인 ----- */
+.timeline {
+  position: relative;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+/* 세로선 */
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 108px;
+  width: 2px;
+  background: #cfdcf5;
+}
+.timeline-item {
+  position: relative;
+  display: flex;
+  gap: 2.5rem;
+  padding-bottom: 2rem;
+}
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-year {
+  flex: 0 0 90px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--blue);
+  text-align: right;
+}
+/* 연도 옆 동그라미 */
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  top: 11px;
+  left: 101px;
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--blue);
+  border-radius: 50%;
+  background: #fff;
+  z-index: 1;
+}
+.timeline-body {
+  flex: 1;
+  padding: 1rem 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.timeline-body ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+@media (max-width: 576px) {
+  .timeline::before { left: 7px; }
+  .timeline-item { flex-direction: column; gap: 0.4rem; padding-left: 2rem; }
+  .timeline-item::before { left: 0; top: 7px; }
+  .timeline-year { text-align: left; flex: none; font-size: 1.25rem; }
+}
+
+/* ----- 조직도 ----- */
+.org-chart {
+  text-align: center;
+}
+.org-top {
+  display: inline-block;
+  padding: 0.9rem 3rem;
+  border-radius: 12px;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.org-line {
+  width: 2px;
+  height: 32px;
+  margin: 0 auto;
+  background: #cfdcf5;
+}
+.org-dept {
+  padding: 0.8rem;
+  border-radius: 12px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+}
+.org-teams {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.org-teams li {
+  margin-bottom: 0.4rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 0.95rem;
+}
+
+/* ============================================================
+   사업분야 / 서비스 / 공통 목록
+   ============================================================ */
+.check-list {
+  margin: 0 0 1.2rem;
+  padding: 0;
+  list-style: none;
+}
+.check-list li {
+  position: relative;
+  margin-bottom: 0.4rem;
+  padding-left: 1.7rem;
+}
+.check-list li::before {
+  content: '\F26A'; /* Bootstrap Icons 의 check-circle-fill */
+  font-family: 'bootstrap-icons';
+  position: absolute;
+  left: 0;
+  color: var(--blue);
+}
+
+.tech-tag {
+  display: inline-block;
+  margin: 0 0.35rem 0.35rem 0;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: #eaf1ff;
+  color: var(--blue-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.badge-soft {
+  background: #eaf1ff;
+  color: var(--blue-dark);
+  font-weight: 600;
+}
+
+/* ============================================================
+   포트폴리오
+   ============================================================ */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 2.5rem;
+}
+.filter-btn {
+  padding: 0.55rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text);
+  font-weight: 500;
+  transition: all 0.15s;
+}
+.filter-btn:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.filter-btn.active {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+.filter-count {
+  margin-left: 0.4rem;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.project-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow);
+  text-align: left;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.project-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-hover);
+}
+.project-card h5 {
+  color: var(--navy);
+  font-size: 1.15rem;
+}
+.project-card p {
+  color: var(--text-sub);
+  font-size: 0.95rem;
+}
+
+/* ----- 모달 ----- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(10, 31, 68, 0.6);
+  animation: fadeIn 0.2s;
+}
+.project-modal {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  animation: slideUp 0.25s;
+}
+.modal-cover {
+  aspect-ratio: 16 / 7;
+}
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--navy);
+  font-size: 1rem;
+}
+.project-info dt {
+  color: var(--text-sub);
+  font-weight: 500;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   고객문의
+   ============================================================ */
+.contact-form {
+  padding: 2.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.contact-form .form-control:focus,
+.contact-form .form-select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.18);
+}
+.contact-form .form-check-input:checked {
+  background-color: var(--blue);
+  border-color: var(--blue);
+}
+.req {
+  color: #dc2626;
+}
+
+.contact-info {
+  padding: 2rem;
+  border-radius: var(--radius);
+  color: #fff;
+  background: linear-gradient(135deg, var(--navy), var(--navy-light));
+}
+.contact-info li {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+.contact-info i {
+  font-size: 1.3rem;
+  color: #7dd3fc;
+}
+.contact-info strong {
+  display: block;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 500;
+}
+.contact-info span {
+  font-size: 0.95rem;
+}
+
+.done-card {
+  padding: 3rem 2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.done-card > i {
+  font-size: 4rem;
+  color: #16a34a;
+}
+.receipt {
+  padding: 1.2rem 1rem 0.4rem;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.receipt dt {
+  color: var(--text-sub);
+  font-weight: 500;
+}
+
+/* ============================================================
+   푸터
+   ============================================================ */
+.site-footer {
+  color: rgba(255, 255, 255, 0.75);
+  background: var(--navy);
+}
+.footer-logo {
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.footer-desc {
+  max-width: 420px;
+  font-size: 0.95rem;
+}
+.footer-title {
+  margin-bottom: 1rem;
+  color: #fff;
+  font-weight: 700;
+}
+.footer-links li { margin-bottom: 0.4rem; }
+.footer-links a {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+}
+.footer-links a:hover { color: #fff; text-decoration: underline; }
+.footer-info li {
+  margin-bottom: 0.5rem;
+  font-size: 0.92rem;
+}
+.footer-info i {
+  margin-right: 0.4rem;
+  color: #7dd3fc;
+}
+.footer-line {
+  margin: 2rem 0 1.2rem;
+  border-color: rgba(255, 255, 255, 0.2);
+  opacity: 1;
+}
+.footer-bottom {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ============================================================
+   모바일 보정 (576px 이하)
+   ============================================================ */
+@media (max-width: 576px) {
+  .section { padding: 3.5rem 0; }
+  .hero { padding: 4.5rem 0 6rem; }
+  .core-section { margin-top: -3rem; }
+  .contact-form { padding: 1.4rem; }
+  .service-row { flex-direction: column; }
+}

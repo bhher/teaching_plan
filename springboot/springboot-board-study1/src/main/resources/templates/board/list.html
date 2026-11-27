@@ -1,0 +1,110 @@
+﻿<!DOCTYPE html>
+<!--
+  Thymeleaf 주요 문법 (목록 화면)
+  - xmlns:th : Thymeleaf 네임스페이스
+  - th:href="@{/boards}" : 컨텍스트 경로를 고려한 URL
+  - th:each="b : ${boards}" : 컬렉션 반복 (${} = 변수 표현)
+  - th:text="${b.title}" : 태그 안 텍스트를 서버 값으로 교체
+  - th:if="${...}" : 조건이 true일 때만 렌더링
+  - ${boards.number} : Page 객체의 현재 페이지 번호(0부터)
+-->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>게시글 목록</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+  <div class="container">
+    <a class="navbar-brand" th:href="@{/boards}">Board Study</a>
+    <div class="navbar-nav">
+      <a class="nav-link active" th:href="@{/boards}">게시판</a>
+      <a class="nav-link" th:href="@{/boards/new}">글쓰기</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container pb-5">
+  <div th:if="${message}" class="alert alert-success" th:text="${message}">메시지</div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">게시글 목록</h1>
+    <!-- th:href : 링크 URL -->
+    <a class="btn btn-primary" th:href="@{/boards/new}">글쓰기</a>
+  </div>
+
+  <!-- 검색: GET 파라미터 keyword -->
+  <form class="row g-2 mb-3" method="get" th:action="@{/boards}">
+    <div class="col-md-8">
+      <input type="text" class="form-control" name="keyword"
+             placeholder="제목 또는 내용 검색"
+             th:value="${keyword}"/>
+      <!-- th:value : input 기본값 -->
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-secondary">검색</button>
+      <a class="btn btn-outline-dark" th:href="@{/boards}">초기화</a>
+    </div>
+  </form>
+
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light">
+        <tr>
+          <th style="width:80px">번호</th>
+          <th>제목</th>
+          <th style="width:120px">작성자</th>
+          <th style="width:160px">등록일</th>
+          <th style="width:100px">상세</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- th:each : boards.content 를 하나씩 b에 담아 반복 -->
+        <tr th:each="b : ${boards.content}">
+          <td th:text="${b.id}">1</td>
+          <td th:text="${b.title}">제목</td>
+          <td th:text="${b.author}">작성자</td>
+          <!-- #temporals : 날짜 포맷 유틸 -->
+          <td th:text="${#temporals.format(b.createdAt, 'yyyy-MM-dd HH:mm')}">2026-01-01</td>
+          <td>
+            <a class="btn btn-sm btn-outline-primary"
+               th:href="@{/boards/{id}(id=${b.id})}">보기</a>
+          </td>
+        </tr>
+        <!-- th:if : 목록이 비었을 때 -->
+        <tr th:if="${#lists.isEmpty(boards.content)}">
+          <td colspan="5" class="text-center text-muted py-4">게시글이 없습니다.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 페이징 -->
+  <nav class="mt-3" th:if="${boards.totalPages > 0}">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" th:classappend="${boards.first} ? 'disabled'">
+        <a class="page-link"
+           th:href="@{/boards(page=${boards.number - 1}, keyword=${keyword})}">이전</a>
+      </li>
+      <!-- 0 ~ totalPages-1 -->
+      <li class="page-item"
+          th:each="i : ${#numbers.sequence(0, boards.totalPages - 1)}"
+          th:classappend="${i == boards.number} ? 'active'">
+        <a class="page-link"
+           th:href="@{/boards(page=${i}, keyword=${keyword})}"
+           th:text="${i + 1}">1</a>
+      </li>
+      <li class="page-item" th:classappend="${boards.last} ? 'disabled'">
+        <a class="page-link"
+           th:href="@{/boards(page=${boards.number + 1}, keyword=${keyword})}">다음</a>
+      </li>
+    </ul>
+  </nav>
+</div>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!--
+  [파일 역할] 도서 상세 화면 (GET /books/{id})
+  - 도서 정보 전체와 대여 상태를 보여 주고, 대여/반납/수정/삭제 버튼을 제공
+  - th:if / th:unless 로 대여 상태에 따라 [대여] 또는 [반납] 버튼만 보여 줌
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/layout :: layout(~{::title}, ~{::main}, 'list')}">
+<head>
+    <title>도서 상세 - My Library</title>
+</head>
+<body>
+<main>
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card panel-card">
+                <div class="card-header d-flex justify-content-between align-items-center py-3">
+                    <h1 class="h5 mb-0">도서 상세</h1>
+                    <span th:if="${book.available}" class="badge text-bg-success fs-6">대여 가능</span>
+                    <span th:unless="${book.available}" class="badge text-bg-warning fs-6">대여 중</span>
+                </div>
+
+                <div class="card-body">
+                    <h2 class="h3 fw-bold mb-4" th:text="${book.title}">스프링 부트 입문</h2>
+
+                    <dl class="row mb-0 detail-list">
+                        <dt class="col-sm-3">도서 번호</dt>
+                        <dd class="col-sm-9" th:text="${book.id}">1</dd>
+
+                        <dt class="col-sm-3">저자</dt>
+                        <dd class="col-sm-9" th:text="${book.author}">김개발</dd>
+
+                        <dt class="col-sm-3">출판사</dt>
+                        <dd class="col-sm-9" th:text="${book.publisher}">코드하우스</dd>
+
+                        <dt class="col-sm-3">ISBN</dt>
+                        <dd class="col-sm-9" th:text="${book.isbn}">978-00-0000-000-0</dd>
+
+                        <dt class="col-sm-3">대여 상태</dt>
+                        <dd class="col-sm-9" th:text="${book.available} ? '대여 가능' : '대여 중'">대여 가능</dd>
+
+                        <dt class="col-sm-3">등록일</dt>
+                        <dd class="col-sm-9" th:text="${#temporals.format(book.createdAt, 'yyyy-MM-dd HH:mm')}">2026-01-01 09:00</dd>
+                    </dl>
+                </div>
+
+                <div class="card-footer bg-white d-flex flex-wrap gap-2 py-3">
+                    <!-- 대여 가능하면 [대여], 대여 중이면 [반납] -->
+                    <form th:if="${book.available}" th:action="@{/books/borrow/{id}(id=${book.id})}" method="post">
+                        <input type="hidden" name="from" value="detail">
+                        <button type="submit" class="btn btn-primary">대여하기</button>
+                    </form>
+                    <form th:unless="${book.available}" th:action="@{/books/return/{id}(id=${book.id})}" method="post">
+                        <input type="hidden" name="from" value="detail">
+                        <button type="submit" class="btn btn-warning">반납하기</button>
+                    </form>
+
+                    <a th:href="@{/books/edit/{id}(id=${book.id})}" class="btn btn-outline-primary">수정</a>
+
+                    <form th:action="@{/books/delete/{id}(id=${book.id})}" method="post"
+                          th:data-title="${book.title}"
+                          onsubmit="return confirm('\'' + this.dataset.title + '\' 도서를 삭제할까요?')">
+                        <button type="submit" class="btn btn-outline-danger">삭제</button>
+                    </form>
+
+                    <a th:href="@{/books}" class="btn btn-outline-secondary ms-auto">목록으로</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

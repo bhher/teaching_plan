@@ -4,7 +4,9 @@
 
 외국인 관광객을 위한 K-컬쳐 정보 공유 및 커뮤니티 미니 프로젝트
 
-**상세 정리:** [17-Kculture-Platform-상세정리.md](./17-Kculture-Platform-상세정리.md)
+**상세 정리:** [17-Kculture-Platform-상세정리.md](./17-Kculture-Platform-상세정리.md)  
+**만드는 순서:** [17-Kculture-Platform-만드는순서.md](./17-Kculture-Platform-만드는순서.md)  
+**kculture(이미지 확장)와 비교:** [../Kculture-vs-17-Kculture-Platform-비교.md](../Kculture-vs-17-Kculture-Platform-비교.md)
 
 ## 주요 기능
 
@@ -56,9 +58,15 @@ mysql -u root -p < schema.sql
 mysql -u root -p < schema_add_categories.sql
 ```
 
+**기존 DB에 더미 게시글·댓글만 추가** (post가 비어 있을 때)
+```bash
+mysql -u root -p < schema_seed_dummy.sql
+```
+
 **테스트 계정**
 - Email: `tourist@test.com` / Password: `1234`
 - Email: `visitor@test.com` / Password: `1234`
+- Email: `emma@test.com` / Password: `1234`
 
 ## 프로젝트 구조
 

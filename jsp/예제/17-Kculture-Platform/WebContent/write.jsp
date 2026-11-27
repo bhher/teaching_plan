@@ -1,8 +1,8 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.List" %>
 <%@ page import="kculture.*" %>
-<%
-    List<CategoryDTO> categories = (List<CategoryDTO>) request.getAttribute("categories");
+<% List<CategoryDTO> categories = (List<CategoryDTO>) request.getAttribute("categories");
+   
     String ctx = request.getContextPath();
     if (categories == null) categories = java.util.Collections.emptyList();
 %>

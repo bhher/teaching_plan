@@ -16,6 +16,9 @@
 
 JSP/Servlet 실습을 하려면 **JDK → Eclipse → Tomcat → Workspace** 순으로 준비합니다.
 
+원격에 README가 있는 Git 저장소를 이클립스 JSP 프로젝트로 쓸 때:  
+→ **[이클립스-Git-Clone먼저.md](./이클립스-Git-Clone먼저.md)** (Clone 먼저 → Dynamic Web Project)
+
 ```
 JDK
  ↓

@@ -223,6 +223,7 @@ post   ──1:N──► comment   (게시글 삭제 시 댓글 CASCADE)
 2. DB `kculture_platform` · 테이블 4개 확인  
 3. `schema_add_categories.sql`은 **이미 있는 DB에 카테고리만 추가**할 때 — 신규면 `schema.sql`만으로 충분  
 
+
 ### 테스트 계정
 
 | Email | Password |

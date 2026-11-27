@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--
+  [파일 역할] 글쓰기 / 수정 공용 폼
+  - isEdit == false : 글쓰기 → POST /board/write
+  - isEdit == true  : 수정   → POST /board/edit/{id} (작성자는 읽기 전용)
+  - th:object / th:field : DTO 와 입력칸을 연결, th:errors : 검증 오류 메시지 출력
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/layout :: layout(~{::title}, ~{::main})}">
+<head>
+    <title th:text="${isEdit} ? '글 수정 - MY BOARD' : '글쓰기 - MY BOARD'">글쓰기 - MY BOARD</title>
+</head>
+<body>
+<main>
+    <h3 class="mb-3" th:text="${isEdit} ? '글 수정' : '글쓰기'">글쓰기</h3>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form th:object="${boardFormDto}"
+                  th:action="${isEdit} ? @{/board/edit/{id}(id=${boardId})} : @{/board/write}"
+                  method="post" novalidate>
+
+                <div class="mb-3">
+                    <label for="title" class="form-label">제목</label>
+                    <input type="text" id="title" th:field="*{title}" class="form-control"
+                           th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
+                           placeholder="제목을 입력하세요">
+                    <div class="invalid-feedback" th:errors="*{title}">제목 오류</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="writer" class="form-label">작성자</label>
+                    <input type="text" id="writer" th:field="*{writer}" class="form-control"
+                           th:readonly="${isEdit}"
+                           th:classappend="${#fields.hasErrors('writer')} ? 'is-invalid'"
+                           placeholder="작성자를 입력하세요">
+                    <div class="invalid-feedback" th:errors="*{writer}">작성자 오류</div>
+                    <div class="form-text" th:if="${isEdit}">작성자는 수정할 수 없습니다.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="content" class="form-label">내용</label>
+                    <textarea id="content" th:field="*{content}" rows="10" class="form-control"
+                              th:classappend="${#fields.hasErrors('content')} ? 'is-invalid'"
+                              placeholder="내용을 입력하세요"></textarea>
+                    <div class="invalid-feedback" th:errors="*{content}">내용 오류</div>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a th:href="${isEdit} ? @{/board/detail/{id}(id=${boardId})} : @{/board/list}"
+                       class="btn btn-outline-secondary">취소</a>
+                    <button type="submit" class="btn btn-primary" th:text="${isEdit} ? '수정 완료' : '등록'">등록</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

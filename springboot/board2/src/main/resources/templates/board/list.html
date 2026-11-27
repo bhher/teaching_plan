@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!--
+  [파일 역할] 게시글 목록 + 검색 화면 (GET /board/list)
+  모델 데이터: boards(Page 객체: 현재 페이지 목록 + 전체 건수/페이지 정보), searchType, keyword
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/layout :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>게시글 목록 - MY BOARD</title>
+</head>
+<body>
+<main>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">게시글 목록
+            <!-- boards 는 Page 객체: totalElements = 검색 조건에 맞는 전체 건수 -->
+            <small class="text-muted fs-6">총 <strong th:text="${boards.totalElements}">0</strong>건</small>
+        </h3>
+        <a th:href="@{/board/write}" class="btn btn-primary">글쓰기</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle text-center mb-0">
+                <thead class="table-dark">
+                <tr>
+                    <th style="width: 8%">번호</th>
+                    <th>제목</th>
+                    <th style="width: 15%">작성자</th>
+                    <th style="width: 8%">조회수</th>
+                    <th style="width: 18%">등록일</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- th:each : boards 를 하나씩 꺼내 board 로 반복 -->
+                <tr th:each="board : ${boards.content}">
+                    <td th:text="${board.id}">1</td>
+                    <td class="text-start">
+                        <a th:href="@{/board/detail/{id}(id=${board.id})}"
+                           th:text="${board.title}"
+                           class="text-decoration-none">제목</a>
+                        <!-- 24시간 이내 새 글 배지 : Board.isRecent() -->
+                        <span th:if="${board.recent}" class="badge bg-danger ms-1">N</span>
+                    </td>
+                    <td th:text="${board.writer}">작성자</td>
+                    <td th:text="${board.viewCount}">0</td>
+                    <td th:text="${#temporals.format(board.createdAt, 'yyyy-MM-dd HH:mm')}">2025-01-01 00:00</td>
+                </tr>
+                <!-- 글이 하나도 없을 때 -->
+                <tr th:if="${boards.empty}">
+                    <td colspan="5" class="text-muted py-5">등록된 게시글이 없습니다.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 페이지 버튼 : 검색 조건(searchType, keyword)을 함께 넘겨 이동해도 유지됨 -->
+    <nav th:if="${boards.totalPages > 0}">
+        <ul class="pagination justify-content-center mt-4 mb-0">
+            <li class="page-item" th:classappend="${boards.first} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/board/list(page=${boards.number - 1}, searchType=${searchType}, keyword=${keyword})}">&laquo;</a>
+            </li>
+            <li class="page-item" th:each="p : ${#numbers.sequence(0, boards.totalPages - 1)}"
+                th:classappend="${p == boards.number} ? 'active'">
+                <a class="page-link"
+                   th:href="@{/board/list(page=${p}, searchType=${searchType}, keyword=${keyword})}"
+                   th:text="${p + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${boards.last} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/board/list(page=${boards.number + 1}, searchType=${searchType}, keyword=${keyword})}">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- 검색 영역 (목록 하단) -->
+    <form th:action="@{/board/list}" method="get" class="row g-2 justify-content-center mt-4">
+        <div class="col-auto">
+            <select name="searchType" class="form-select">
+                <option value="title" th:selected="${searchType == 'title'}">제목</option>
+                <option value="writer" th:selected="${searchType == 'writer'}">작성자</option>
+                <option value="content" th:selected="${searchType == 'content'}">내용</option>
+                <option value="all" th:selected="${searchType == 'all'}">제목+작성자</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-4">
+            <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="검색어를 입력하세요">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">검색</button>
+            <a th:href="@{/board/list}" class="btn btn-outline-dark">전체</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
