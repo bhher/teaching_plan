@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!--
+  [파일 역할] 404 오류 화면. 존재하지 않는 글 접근(ResponseStatusException 404) 시
+  스프링 부트가 templates/error/404.html 을 자동으로 사용합니다.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/layout :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>페이지를 찾을 수 없습니다 - MY BOARD</title>
+</head>
+<body>
+<main>
+    <div class="text-center py-5">
+        <h1 class="display-4 text-muted">404</h1>
+        <p class="lead">요청하신 게시글 또는 페이지를 찾을 수 없습니다.</p>
+        <a th:href="@{/board/list}" class="btn btn-primary">목록으로 돌아가기</a>
+    </div>
+</main>
+</body>
+</html>

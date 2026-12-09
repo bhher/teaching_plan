@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!--
+  [파일 역할] 도서 등록 / 수정 입력 화면 (하나의 화면을 두 가지로 사용)
+    - GET /books/new        : 등록 (book.id 가 없음)
+    - GET /books/edit/{id}  : 수정 (book.id 가 있음, 기존 값이 채워져 있음)
+  - th:object="${book}" : 폼 전체가 Controller 가 담아 준 book 과 연결됨
+  - th:field="*{title}" : 입력칸의 name / id / value 를 book.title 에 자동 연결
+  - th:errors="*{title}": 검증(@NotBlank 등)에 걸렸을 때의 오류 문구 출력
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/layout :: layout(~{::title}, ~{::main}, ${book.id == null ? 'form' : 'list'})}">
+<head>
+    <title>도서 등록/수정 - My Library</title>
+</head>
+<body>
+<main>
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card panel-card">
+                <div class="card-header py-3">
+                    <h1 class="h5 mb-0" th:text="${book.id == null} ? '도서 등록' : '도서 수정'">도서 등록</h1>
+                </div>
+                <div class="card-body">
+                    <!-- 등록이면 POST /books, 수정이면 POST /books/update/{id} 로 전송 -->
+                    <form th:object="${book}" method="post" novalidate
+                          th:action="${book.id == null} ? @{/books} : @{/books/update/{id}(id=${book.id})}">
+
+                        <div class="mb-3">
+                            <label for="title" class="form-label">도서 제목 <span class="text-danger">*</span></label>
+                            <input type="text" id="title" th:field="*{title}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
+                                   placeholder="예: 스프링 부트 입문" maxlength="200">
+                            <div class="invalid-feedback" th:errors="*{title}">오류 문구</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="author" class="form-label">저자 <span class="text-danger">*</span></label>
+                            <input type="text" id="author" th:field="*{author}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('author')} ? 'is-invalid'"
+                                   placeholder="예: 김개발" maxlength="100">
+                            <div class="invalid-feedback" th:errors="*{author}">오류 문구</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="publisher" class="form-label">출판사 <span class="text-danger">*</span></label>
+                            <input type="text" id="publisher" th:field="*{publisher}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('publisher')} ? 'is-invalid'"
+                                   placeholder="예: 코드하우스" maxlength="100">
+                            <div class="invalid-feedback" th:errors="*{publisher}">오류 문구</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="isbn" class="form-label">ISBN <span class="text-danger">*</span></label>
+                            <input type="text" id="isbn" th:field="*{isbn}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('isbn')} ? 'is-invalid'"
+                                   placeholder="예: 978-89-0000-000-0" maxlength="30">
+                            <div class="invalid-feedback" th:errors="*{isbn}">오류 문구</div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary"
+                                    th:text="${book.id == null} ? '등록' : '수정 완료'">등록</button>
+                            <!-- 취소 : 등록 중이면 목록으로, 수정 중이면 상세로 -->
+                            <a class="btn btn-outline-secondary"
+                               th:href="${book.id == null} ? @{/books} : @{/books/{id}(id=${book.id})}">취소</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

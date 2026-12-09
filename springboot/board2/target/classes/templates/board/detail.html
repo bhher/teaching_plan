@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+  [파일 역할] 게시글 상세 화면 (GET /board/detail/{id})
+  모델 데이터: board
+  삭제는 POST 방식 form + confirm 확인창
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/layout :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>게시글 상세 - MY BOARD</title>
+</head>
+<body>
+<main>
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h4 class="mb-2" th:text="${board.title}">제목</h4>
+            <div class="text-muted small">
+                작성자 <strong th:text="${board.writer}">작성자</strong>
+                &nbsp;|&nbsp; 조회수 <span th:text="${board.viewCount}">0</span>
+                &nbsp;|&nbsp; 등록일 <span th:text="${#temporals.format(board.createdAt, 'yyyy-MM-dd HH:mm')}">날짜</span>
+                <span th:if="${board.updatedAt != null and board.updatedAt != board.createdAt}">
+                    &nbsp;|&nbsp; 수정일 <span th:text="${#temporals.format(board.updatedAt, 'yyyy-MM-dd HH:mm')}">날짜</span>
+                </span>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- white-space: pre-wrap : 줄바꿈 그대로 표시. th:text 는 HTML 이스케이프되어 안전 -->
+            <p class="card-text" style="white-space: pre-wrap; min-height: 200px;" th:text="${board.content}">내용</p>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-between">
+            <a th:href="@{/board/list}" class="btn btn-outline-secondary">목록</a>
+            <div class="d-flex gap-2">
+                <a th:href="@{/board/edit/{id}(id=${board.id})}" class="btn btn-warning">수정</a>
+                <form th:action="@{/board/delete/{id}(id=${board.id})}" method="post"
+                      onsubmit="return confirm('정말 삭제하시겠습니까?');">
+                    <button type="submit" class="btn btn-danger">삭제</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!--
+  [파일 역할] 도서 목록 화면 (GET /books, GET /books/search)
+  - Controller 가 Model 에 담아 준 값: books(목록), keyword(검색어), totalCount, availableCount, borrowedCount
+  - 배울 문법: th:text(값 출력), th:each(반복), th:if / th:unless(조건), th:href / th:action(주소), th:value
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/layout :: layout(~{::title}, ~{::main}, 'list')}">
+<head>
+    <title>도서 목록 - My Library</title>
+</head>
+<body>
+<main>
+    <!-- 제목 -->
+    <div class="mb-4">
+        <h1 class="h2 fw-bold mb-1">도서 관리 시스템</h1>
+        <p class="text-muted mb-0">도서 등록부터 대여와 반납까지 관리합니다.</p>
+    </div>
+
+    <!-- 통계 카드 3개 : 전체 / 대여 가능 / 대여 중 -->
+    <div class="row g-3 mb-4">
+        <div class="col-4">
+            <div class="stat-card stat-total">
+                <div class="stat-value" th:text="${totalCount}">120</div>
+                <div class="stat-label">전체 도서</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="stat-card stat-available">
+                <div class="stat-value" th:text="${availableCount}">85</div>
+                <div class="stat-label">대여 가능</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="stat-card stat-borrowed">
+                <div class="stat-value" th:text="${borrowedCount}">35</div>
+                <div class="stat-label">대여 중</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 목록 카드 -->
+    <div class="card panel-card">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+            <h2 class="h5 mb-0">도서 목록 <span class="count" th:text="${books.size()}">3</span></h2>
+            <a th:href="@{/books/new}" class="btn btn-primary">도서 등록 +</a>
+        </div>
+
+        <div class="card-body border-bottom">
+            <!-- 검색 : GET /books/search?keyword=... (주소창에 검색어가 보이므로 북마크/새로고침이 가능) -->
+            <form th:action="@{/books/search}" method="get" class="row g-2">
+                <div class="col">
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                           placeholder="도서명 또는 저자 검색" aria-label="도서명 또는 저자 검색">
+                </div>
+                <div class="col-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-primary">검색</button>
+                    <!-- 검색어가 있을 때만 [초기화] 표시 -->
+                    <a th:if="${keyword != null}" th:href="@{/books}" class="btn btn-outline-secondary">초기화</a>
+                </div>
+            </form>
+            <p th:if="${keyword != null}" class="text-muted small mb-0 mt-2">
+                '<strong th:text="${keyword}">검색어</strong>' 검색 결과 <span th:text="${books.size()}">0</span>권
+            </p>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 book-table">
+                <thead>
+                <tr>
+                    <th class="text-center" style="width: 60px;">번호</th>
+                    <th>도서명</th>
+                    <th>저자</th>
+                    <!-- 화면이 좁은 모바일에서는 출판사 열을 숨김 -->
+                    <th class="d-none d-md-table-cell">출판사</th>
+                    <th class="text-center">상태</th>
+                    <th class="text-end">관리</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- th:each : books 의 도서를 한 권씩 꺼내 <tr> 한 줄씩 반복해서 만듦 -->
+                <tr th:each="book : ${books}">
+                    <td class="text-center text-muted" th:text="${book.id}">1</td>
+                    <td>
+                        <a th:href="@{/books/{id}(id=${book.id})}" class="book-title"
+                           th:text="${book.title}">스프링 부트 입문</a>
+                    </td>
+                    <td th:text="${book.author}">김개발</td>
+                    <td class="d-none d-md-table-cell" th:text="${book.publisher}">코드하우스</td>
+
+                    <!-- 상태 표시 : available 이 true 면 [대여 가능], false 면 [대여 중] -->
+                    <td class="text-center">
+                        <span th:if="${book.available}" class="badge text-bg-success">대여 가능</span>
+                        <span th:unless="${book.available}" class="badge text-bg-warning">대여 중</span>
+                    </td>
+
+                    <td class="text-end">
+                        <div class="d-flex flex-wrap justify-content-end gap-1">
+                            <!-- 대여 가능한 도서에는 [대여], 대여 중인 도서에는 [반납] 버튼 -->
+                            <form th:if="${book.available}" th:action="@{/books/borrow/{id}(id=${book.id})}"
+                                  method="post">
+                                <input type="hidden" name="from" value="list">
+                                <button type="submit" class="btn btn-sm btn-primary">대여</button>
+                            </form>
+                            <form th:unless="${book.available}" th:action="@{/books/return/{id}(id=${book.id})}"
+                                  method="post">
+                                <input type="hidden" name="from" value="list">
+                                <button type="submit" class="btn btn-sm btn-warning">반납</button>
+                            </form>
+
+                            <a th:href="@{/books/{id}(id=${book.id})}" class="btn btn-sm btn-outline-secondary">상세</a>
+                            <a th:href="@{/books/edit/{id}(id=${book.id})}" class="btn btn-sm btn-outline-primary">수정</a>
+
+                            <!-- 삭제 : 확인 창에서 [확인]을 눌러야 전송됨 (data-title 에 도서명을 담아 확인 창에 표시) -->
+                            <form th:action="@{/books/delete/{id}(id=${book.id})}" method="post"
+                                  th:data-title="${book.title}"
+                                  onsubmit="return confirm('\'' + this.dataset.title + '\' 도서를 삭제할까요?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">삭제</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- 도서가 하나도 없을 때 안내 -->
+                <tr th:if="${books.isEmpty()}">
+                    <td colspan="6" class="text-center text-muted py-5">
+                        <span th:if="${keyword != null}">검색 결과가 없습니다. 다른 검색어로 찾아보세요.</span>
+                        <span th:if="${keyword == null}">등록된 도서가 없습니다. [도서 등록 +] 버튼으로 첫 도서를 등록해 보세요.</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

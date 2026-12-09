@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--
+  [파일 역할] 모든 페이지가 공유하는 공통 레이아웃(상단 메뉴 / 안내 메시지 / 푸터 / Bootstrap 로드)
+  - th:fragment="layout(title, content, menu)" : 다른 페이지에서 세 가지를 넘겨 받아 끼워 넣음
+      title   : 브라우저 탭 제목
+      content : 각 페이지의 <main> 내용
+      menu    : 상단 메뉴 중 강조할 항목 ('list' | 'form')
+  - 각 페이지는 맨 위 <html th:replace="~{layouts/layout :: layout(~{::title}, ~{::main}, 'list')}"> 로 사용
+-->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(title, content, menu)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- 페이지별 <title> 로 교체됨 -->
+    <title th:replace="${title}">My Library</title>
+    <!-- Bootstrap 5.3 CSS (CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 우리가 만든 스타일 : Bootstrap 다음에 불러와야 덮어쓸 수 있음 -->
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+
+<!-- 상단 네비게이션 (모바일에서는 오른쪽 햄버거 버튼으로 접힘) -->
+<nav class="navbar navbar-expand-md app-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/books}">📚 My <span>Library</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mainMenu" aria-controls="mainMenu" aria-expanded="false" aria-label="메뉴 열기">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainMenu">
+            <ul class="navbar-nav ms-auto">
+                <!-- th:classappend : menu 값과 같은 항목에만 'active' 클래스를 붙여 현재 메뉴를 강조 -->
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${menu == 'list'} ? 'active'"
+                       th:href="@{/books}">도서 목록</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${menu == 'form'} ? 'active'"
+                       th:href="@{/books/new}">도서 등록</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <!-- redirect 후 한 번만 보이는 안내 메시지 (Flash Attribute) -->
+    <div th:if="${message}" class="alert alert-primary alert-dismissible fade show" role="alert">
+        <span th:text="${message}">안내 메시지</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <!-- 대여/반납을 할 수 없을 때 같은 오류 메시지 -->
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${error}">오류 메시지</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- 각 페이지의 <main> 내용이 여기에 들어감 -->
+    <th:block th:replace="${content}"></th:block>
+</div>
+
+<footer class="text-center text-muted py-4 border-top">
+    <small>&copy; My Library - Spring Boot + JPA + MySQL + Thymeleaf + Bootstrap 5</small>
+</footer>
+
+<!-- Bootstrap 5.3 JS (햄버거 메뉴, 알림 닫기 버튼 등) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
