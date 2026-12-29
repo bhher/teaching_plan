@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--
+  [파일 역할] 할 일 상세 화면 (GET /todos/{id})
+  모델 데이터: todo
+  삭제는 POST 방식 form + confirm 확인창
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/layout :: layout(~{::title}, ~{::main}, 'list')}">
+<head>
+    <title>할 일 상세 - TODO MANAGER</title>
+</head>
+<body>
+<main>
+    <div class="card panel-card">
+        <div class="card-header bg-white">
+            <!-- 배지 : 우선순위, 진행 상태, 마감 상태 -->
+            <div class="mb-2">
+                <span class="badge" th:classappend="${todo.priority.badgeClass}"
+                      th:text="'우선순위 ' + ${todo.priority.label}">우선순위 보통</span>
+                <span class="badge" th:classappend="${todo.status.badgeClass}"
+                      th:text="${todo.status.label}">대기</span>
+                <span class="badge" th:classappend="${todo.dueState.badgeClass}"
+                      th:text="'마감 상태: ' + ${todo.dueState.label}">마감 상태: 정상</span>
+            </div>
+            <h4 class="mb-0" th:classappend="${todo.done} ? 'text-decoration-line-through text-muted'"
+                th:text="${todo.title}">제목</h4>
+        </div>
+
+        <div class="card-body">
+            <!-- 정보 표 -->
+            <dl class="row mb-4">
+                <dt class="col-sm-3 col-md-2">마감일</dt>
+                <dd class="col-sm-9 col-md-10" th:text="${#temporals.format(todo.dueDate, 'yyyy-MM-dd')}">2026-01-01</dd>
+
+                <dt class="col-sm-3 col-md-2">우선순위</dt>
+                <dd class="col-sm-9 col-md-10">
+                    <span class="badge" th:classappend="${todo.priority.badgeClass}" th:text="${todo.priority.label}">보통</span>
+                </dd>
+
+                <dt class="col-sm-3 col-md-2">진행 상태</dt>
+                <dd class="col-sm-9 col-md-10">
+                    <span class="badge" th:classappend="${todo.status.badgeClass}" th:text="${todo.status.label}">대기</span>
+                </dd>
+
+                <dt class="col-sm-3 col-md-2">등록일</dt>
+                <dd class="col-sm-9 col-md-10" th:text="${#temporals.format(todo.createdAt, 'yyyy-MM-dd HH:mm')}">날짜</dd>
+
+                <dt class="col-sm-3 col-md-2">수정일</dt>
+                <dd class="col-sm-9 col-md-10" th:text="${#temporals.format(todo.updatedAt, 'yyyy-MM-dd HH:mm')}">날짜</dd>
+            </dl>
+
+            <h6 class="text-muted">상세 내용</h6>
+            <!-- white-space: pre-wrap : 줄바꿈 그대로 표시. th:text 는 HTML 이스케이프되어 안전 -->
+            <p class="detail-content" th:if="${not #strings.isEmpty(todo.description)}"
+               th:text="${todo.description}">내용</p>
+            <p class="text-muted" th:if="${#strings.isEmpty(todo.description)}">등록된 상세 내용이 없습니다.</p>
+        </div>
+
+        <div class="card-footer bg-white d-flex justify-content-between">
+            <a th:href="@{/todos}" class="btn btn-outline-secondary">목록</a>
+            <div class="d-flex gap-2">
+                <a th:href="@{/todos/{id}/edit(id=${todo.id})}" class="btn btn-primary">수정</a>
+                <form th:action="@{/todos/{id}/delete(id=${todo.id})}" method="post"
+                      onsubmit="return confirm('정말 삭제하시겠습니까?');">
+                    <button type="submit" class="btn btn-outline-danger">삭제</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

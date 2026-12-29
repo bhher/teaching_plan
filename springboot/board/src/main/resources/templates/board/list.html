@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!--
+  [파일 역할] 게시글 목록 + 검색 화면 (GET /board/list)
+  모델 데이터: boards(목록), searchType, keyword
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/layout :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>게시글 목록 - MY BOARD</title>
+</head>
+<body>
+<main>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">게시글 목록</h3>
+        <a th:href="@{/board/write}" class="btn btn-primary">글쓰기</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle text-center mb-0">
+                <thead class="table-dark">
+                <tr>
+                    <th style="width: 8%">번호</th>
+                    <th>제목</th>
+                    <th style="width: 15%">작성자</th>
+                    <th style="width: 8%">조회수</th>
+                    <th style="width: 18%">등록일</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- th:each : boards 를 하나씩 꺼내 board 로 반복 -->
+                <tr th:each="board : ${boards}">
+                    <td th:text="${board.id}">1</td>
+                    <td class="text-start">
+                        <a th:href="@{/board/detail/{id}(id=${board.id})}"
+                           th:text="${board.title}"
+                           class="text-decoration-none">제목</a>
+                    </td>
+                    <td th:text="${board.writer}">작성자</td>
+                    <td th:text="${board.viewCount}">0</td>
+                    <td th:text="${#temporals.format(board.createdAt, 'yyyy-MM-dd HH:mm')}">2025-01-01 00:00</td>
+                </tr>
+                <!-- 글이 하나도 없을 때 -->
+                <tr th:if="${#lists.isEmpty(boards)}">
+                    <td colspan="5" class="text-muted py-5">등록된 게시글이 없습니다.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 검색 영역 (목록 하단) -->
+    <form th:action="@{/board/list}" method="get" class="row g-2 justify-content-center mt-4">
+        <div class="col-auto">
+            <select name="searchType" class="form-select">
+                <option value="title" th:selected="${searchType == 'title'}">제목</option>
+                <option value="writer" th:selected="${searchType == 'writer'}">작성자</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-4">
+            <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="검색어를 입력하세요">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">검색</button>
+            <a th:href="@{/board/list}" class="btn btn-outline-dark">전체</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

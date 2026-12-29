@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!--
+  [파일 역할] 대시보드에서 여러 번 쓰는 "할 일 간단 목록" 조각(fragment)
+  - 사용법 : <div th:replace="~{fragments/todo-items :: miniList(${목록}, '비었을 때 문구')}"></div>
+  - 항목을 클릭하면 상세 페이지로 이동합니다.
+  - 같은 모양을 6번 복사하지 않고 한 곳에서 관리하기 위해 fragment 로 분리했습니다.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="miniList(items, emptyText)">
+    <!-- 데이터가 없을 때 안내 문구 -->
+    <div th:if="${#lists.isEmpty(items)}" class="text-muted small text-center py-4" th:text="${emptyText}">비어 있음</div>
+
+    <div th:unless="${#lists.isEmpty(items)}" class="list-group list-group-flush">
+        <a th:each="t : ${items}"
+           th:href="@{/todos/{id}(id=${t.id})}"
+           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2">
+            <div class="text-truncate">
+                <div class="fw-semibold text-truncate"
+                     th:classappend="${t.done} ? 'text-decoration-line-through text-muted'"
+                     th:text="${t.title}">제목</div>
+                <small class="text-muted">
+                    마감 <span th:text="${#temporals.format(t.dueDate, 'yyyy-MM-dd')}">2026-01-01</span>
+                    <!-- 지연/오늘 마감일 때만 눈에 띄는 배지 -->
+                    <span th:if="${t.dueState.showInList}" class="badge ms-1"
+                          th:classappend="${t.dueState.badgeClass}" th:text="${t.dueState.label}">지연</span>
+                </small>
+            </div>
+            <span class="badge flex-shrink-0" th:classappend="${t.priority.badgeClass}"
+                  th:text="${t.priority.label}">보통</span>
+        </a>
+    </div>
+</div>
+</body>
+</html>

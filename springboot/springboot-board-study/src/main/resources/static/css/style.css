@@ -1,0 +1,26 @@
+body {
+  background: #f5f7fb;
+}
+
+.content-box {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  min-height: 120px;
+}
+
+.code-block {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  overflow-x: auto;
+}
+
+.card {
+  border: none;
+}
+
+.table th {
+  font-size: 0.9rem;
+}
