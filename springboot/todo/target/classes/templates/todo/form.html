@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!--
+  [파일 역할] 할 일 등록 / 수정 공용 폼
+  - isEdit == false : 등록 → POST /todos
+  - isEdit == true  : 수정 → POST /todos/{id}/edit
+  - th:object / th:field : DTO 와 입력칸을 연결, th:errors : 검증 오류 메시지 출력
+  - novalidate : 브라우저 기본 검증을 끄고 서버(@Valid) 검증 메시지를 사용
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/layout :: layout(~{::title}, ~{::main}, ${isEdit} ? 'list' : 'form')}">
+<head>
+    <title th:text="${isEdit} ? '할 일 수정 - TODO MANAGER' : '할 일 등록 - TODO MANAGER'">할 일 등록 - TODO MANAGER</title>
+</head>
+<body>
+<main>
+    <h3 class="mb-3" th:text="${isEdit} ? '할 일 수정' : '할 일 등록'">할 일 등록</h3>
+
+    <div class="card panel-card">
+        <div class="card-body">
+            <form th:object="${todoDto}"
+                  th:action="${isEdit} ? @{/todos/{id}/edit(id=${todoId})} : @{/todos}"
+                  method="post" novalidate>
+
+                <!-- 제목 -->
+                <div class="mb-3">
+                    <label for="title" class="form-label">제목 <span class="text-danger">*</span></label>
+                    <input type="text" id="title" th:field="*{title}" class="form-control"
+                           th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
+                           placeholder="할 일 제목을 입력하세요" maxlength="200">
+                    <div class="invalid-feedback" th:errors="*{title}">제목 오류</div>
+                </div>
+
+                <!-- 내용 -->
+                <div class="mb-3">
+                    <label for="description" class="form-label">내용</label>
+                    <textarea id="description" th:field="*{description}" rows="6" class="form-control"
+                              th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                              placeholder="상세 설명 (선택)"></textarea>
+                    <div class="invalid-feedback" th:errors="*{description}">내용 오류</div>
+                </div>
+
+                <div class="row g-3">
+                    <!-- 마감일 : 등록할 때는 오늘 이전 날짜를 달력에서 고르지 못하게 min 지정 -->
+                    <div class="col-md-4">
+                        <label for="dueDate" class="form-label">마감일 <span class="text-danger">*</span></label>
+                        <input type="date" id="dueDate" th:field="*{dueDate}" class="form-control"
+                               th:attr="min=${isEdit} ? null : ${today}"
+                               th:classappend="${#fields.hasErrors('dueDate')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{dueDate}">마감일 오류</div>
+                    </div>
+
+                    <!-- 우선순위 : priorities 목록(Priority.values())으로 선택지를 만듦 -->
+                    <div class="col-md-4">
+                        <label for="priority" class="form-label">우선순위 <span class="text-danger">*</span></label>
+                        <select id="priority" th:field="*{priority}" class="form-select"
+                                th:classappend="${#fields.hasErrors('priority')} ? 'is-invalid'">
+                            <option th:each="p : ${priorities}" th:value="${p}" th:text="${p.label}">보통</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{priority}">우선순위 오류</div>
+                    </div>
+
+                    <!-- 진행 상태 -->
+                    <div class="col-md-4">
+                        <label for="status" class="form-label">진행 상태 <span class="text-danger">*</span></label>
+                        <select id="status" th:field="*{status}" class="form-select"
+                                th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'">
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}">대기</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{status}">진행 상태 오류</div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a th:href="${isEdit} ? @{/todos/{id}(id=${todoId})} : @{/todos}"
+                       class="btn btn-outline-secondary">취소</a>
+                    <button type="submit" class="btn btn-primary" th:text="${isEdit} ? '수정 완료' : '등록'">등록</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

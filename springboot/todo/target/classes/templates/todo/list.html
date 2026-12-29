@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<!--
+  [파일 역할] 할 일 목록 + 검색 + 정렬 화면 (GET /todos)
+  모델 데이터: todos(목록), keyword, priority, status, sort, overdue, priorities, statuses
+  - 체크박스 : static/js/todo-list.js 가 화면 이동 없이 서버에 상태 변경을 요청
+  - 삭제     : POST 방식 form + confirm 확인창
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/layout :: layout(~{::title}, ~{::main}, 'list')}">
+<head>
+    <title>할 일 목록 - TODO MANAGER</title>
+</head>
+<body>
+<main>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">할 일 목록
+            <small class="text-muted fs-6">총 <strong th:text="${#lists.size(todos)}">0</strong>건</small>
+        </h3>
+        <a th:href="@{/todos/new}" class="btn btn-primary">+ 할 일 등록</a>
+    </div>
+
+    <!-- ===== 검색 / 정렬 영역 : GET 방식이라 주소에 조건이 남아 새로고침해도 유지됩니다 ===== -->
+    <form th:action="@{/todos}" method="get" class="card panel-card mb-3">
+        <div class="card-body">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label for="keyword" class="form-label small text-muted mb-1">제목 검색</label>
+                    <input type="text" id="keyword" name="keyword" th:value="${keyword}"
+                           class="form-control" placeholder="제목에 포함된 단어">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="priority" class="form-label small text-muted mb-1">우선순위</label>
+                    <select id="priority" name="priority" class="form-select">
+                        <option value="">전체</option>
+                        <option th:each="p : ${priorities}" th:value="${p}" th:text="${p.label}"
+                                th:selected="${priority == p.name()}">보통</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="status" class="form-label small text-muted mb-1">진행 상태</label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="">전체</option>
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"
+                                th:selected="${status == s.name()}">대기</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="sort" class="form-label small text-muted mb-1">정렬</label>
+                    <select id="sort" name="sort" class="form-select">
+                        <option value="latest" th:selected="${sort == 'latest'}">최신 등록순</option>
+                        <option value="due" th:selected="${sort == 'due'}">마감일 빠른 순</option>
+                        <option value="dueDesc" th:selected="${sort == 'dueDesc'}">마감일 느린 순</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">검색</button>
+                    <a th:href="@{/todos}" class="btn btn-outline-secondary">초기화</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- 대시보드의 '지연' 카드로 들어왔을 때만 보이는 안내 -->
+    <div th:if="${overdue}" class="alert alert-danger py-2 d-flex justify-content-between align-items-center">
+        <span>지연된 할 일만 보고 있습니다.</span>
+        <a th:href="@{/todos}" class="btn btn-sm btn-outline-danger">전체 보기</a>
+    </div>
+
+    <!-- ===== 목록 테이블 ===== -->
+    <div class="card panel-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 todo-table">
+                <thead>
+                <tr>
+                    <th style="width: 48px" class="text-center">완료</th>
+                    <th style="width: 70px" class="text-center">번호</th>
+                    <th>제목</th>
+                    <th style="width: 190px" class="text-center">마감일</th>
+                    <th style="width: 90px" class="text-center">우선순위</th>
+                    <th style="width: 100px" class="text-center">진행 상태</th>
+                    <th style="width: 140px" class="text-center">등록일</th>
+                    <th style="width: 130px" class="text-center">관리</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- th:each : todos 를 하나씩 꺼내 todo 로 반복 -->
+                <tr th:each="todo : ${todos}"
+                    th:classappend="${todo.dueState.name() == 'OVERDUE'} ? 'row-overdue'">
+                    <td class="text-center">
+                        <!-- data-url : 이 체크박스가 호출할 주소 (todo-list.js 가 사용) -->
+                        <input type="checkbox" class="form-check-input todo-check"
+                               th:checked="${todo.done}"
+                               th:data-url="@{/todos/{id}/toggle(id=${todo.id})}"
+                               title="체크하면 완료, 해제하면 진행 중으로 바뀝니다"
+                               aria-label="완료 여부">
+                    </td>
+                    <td class="text-center text-muted" th:text="${todo.id}">1</td>
+                    <td>
+                        <a th:href="@{/todos/{id}(id=${todo.id})}" th:text="${todo.title}"
+                           class="todo-title text-decoration-none fw-semibold"
+                           th:classappend="${todo.done} ? 'is-done'">제목</a>
+                    </td>
+                    <td class="text-center text-nowrap">
+                        <span th:text="${#temporals.format(todo.dueDate, 'yyyy-MM-dd')}">2026-01-01</span>
+                        <!-- 지연 / 오늘 마감 배지 (정상, 완료일 때는 숨김. 체크박스를 누르면 JS 가 바꿔 줌) -->
+                        <span class="badge due-badge ms-1"
+                              th:classappend="${todo.dueState.badgeClass} + (${todo.dueState.showInList} ? '' : ' d-none')"
+                              th:text="${todo.dueState.label}">지연</span>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge" th:classappend="${todo.priority.badgeClass}"
+                              th:text="${todo.priority.label}">보통</span>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge status-badge" th:classappend="${todo.status.badgeClass}"
+                              th:text="${todo.status.label}">대기</span>
+                    </td>
+                    <td class="text-center text-muted small"
+                        th:text="${#temporals.format(todo.createdAt, 'yyyy-MM-dd HH:mm')}">2026-01-01 09:00</td>
+                    <td class="text-center text-nowrap">
+                        <a th:href="@{/todos/{id}/edit(id=${todo.id})}" class="btn btn-sm btn-outline-primary">수정</a>
+                        <form th:action="@{/todos/{id}/delete(id=${todo.id})}" method="post" class="d-inline"
+                              th:data-title="${todo.title}"
+                              onsubmit="return confirm('\'' + this.dataset.title + '\' 할 일을 삭제하시겠습니까?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">삭제</button>
+                        </form>
+                    </td>
+                </tr>
+                <!-- 조회된 할 일이 하나도 없을 때 -->
+                <tr th:if="${#lists.isEmpty(todos)}">
+                    <td colspan="8" class="text-center text-muted py-5">
+                        조건에 맞는 할 일이 없습니다.
+                        <a th:href="@{/todos/new}">새 할 일 등록하기</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 체크박스 동작 스크립트 (th:src 대신 @{} 로 컨텍스트 경로 자동 처리) -->
+    <script th:src="@{/js/todo-list.js}"></script>
+</main>
+</body>
+</html>
